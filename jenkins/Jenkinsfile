@@ -1,6 +1,9 @@
-
 pipeline {
     agent any
+
+    options {
+        skipDefaultCheckout(true)
+    }
 
     tools {
         nodejs 'NodeJS-22'
@@ -25,6 +28,13 @@ pipeline {
             steps {
                 echo 'Running application tests...'
                 sh 'npm test'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building Docker image...'
+                sh 'docker build -f docker/Dockerfile -t devops-calculator:${BUILD_NUMBER} .'
             }
         }
     }
