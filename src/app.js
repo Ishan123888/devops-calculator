@@ -42,6 +42,15 @@ app.get("/metrics", async (req, res) => {
   res.end(await register.metrics());
 });
 
+// Health Check API
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "healthy",
+    service: "devops-calculator",
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Calculator API
 app.post("/calculate", (req, res) => {
   const { num1, operator, num2 } = req.body;
