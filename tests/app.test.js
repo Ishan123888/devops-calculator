@@ -1,12 +1,22 @@
+
 const request = require("supertest");
 const express = require("express");
-const path = require("path");
 const { calculate } = require("../src/calculator");
 
 const app = express();
 
 app.use(express.json());
 
+// Health Check API
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "healthy",
+    service: "devops-calculator",
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Calculator API
 app.post("/calculate", (req, res) => {
   const { num1, operator, num2 } = req.body;
 
@@ -28,6 +38,19 @@ app.post("/calculate", (req, res) => {
   }
 });
 
+// Health Check Tests
+describe("GET /health API", () => {
+  test("returns healthy status", async () => {
+    const response = await request(app).get("/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("healthy");
+    expect(response.body.service).toBe("devops-calculator");
+    expect(response.body.timestamp).toBeDefined();
+  });
+});
+
+// Calculator Tests
 describe("POST /calculate API", () => {
   test("returns the result of a valid calculation", async () => {
     const response = await request(app)
