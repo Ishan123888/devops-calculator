@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,6 +8,10 @@ pipeline {
 
     tools {
         nodejs 'NodeJS-22'
+    }
+
+    environment {
+        DOCKER_IMAGE = 'ishan123888/devops-calculator'
     }
 
     stages {
@@ -34,7 +39,25 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker build -f docker/Dockerfile -t devops-calculator:${BUILD_NUMBER} .'
+                sh 'docker build -f docker/Dockerfile -t ${DOCKER_IMAGE}:${BUILD_NUMBER} .'
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                echo 'Pushing image to Docker Hub...'
+
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_TOKEN'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}
+                        docker logout
+                    '''
+                }
             }
         }
     }
