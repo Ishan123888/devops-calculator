@@ -13,5 +13,5 @@ variable "replica_count" {
 variable "docker_image" {
   description = "Docker Hub image for the application"
   type        = string
-  default     = "ishan123888/devops-calculator:15"
+  default     = "ishan123888/devops-calculator:16"
 }
