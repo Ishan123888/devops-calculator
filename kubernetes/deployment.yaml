@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-calculator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-calculator
+  template:
+    metadata:
+      labels:
+        app: devops-calculator
+    spec:
+      containers:
+        - name: devops-calculator
+          image: ishan123888/devops-calculator:15
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20

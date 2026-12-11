@@ -1,0 +1,57 @@
+
+---
+- name: Verify DevOps Calculator Kubernetes deployment
+  hosts: local
+  connection: local
+  gather_facts: false
+
+  vars:
+    kubectl_path: "/mnt/c/Users/Ishan Ekanayaka/AppData/Local/Programs/DockerDesktop/resources/bin/kubectl.exe"
+
+  tasks:
+    - name: Check Kubernetes deployment
+      ansible.builtin.command:
+        argv:
+          - "{{ kubectl_path }}"
+          - get
+          - deployment
+          - devops-calculator
+          - -o
+          - jsonpath={.status.availableReplicas}
+      register: available_replicas
+      changed_when: false
+
+    - name: Verify two replicas are available
+      ansible.builtin.assert:
+        that:
+          - available_replicas.stdout | int == 2
+        success_msg: "Both application replicas are available!"
+        fail_msg: "Application replicas are not healthy!"
+
+    - name: Check application health endpoint
+      ansible.builtin.uri:
+        url: http://localhost/health
+        method: GET
+        status_code: 200
+        return_content: true
+      register: health_result
+
+    - name: Display application health
+      ansible.builtin.debug:
+        var: health_result.json
+
+
+    - name: Wait for Kubernetes rollout to complete
+      ansible.builtin.command:
+        argv:
+          - "{{ kubectl_path }}"
+          - rollout
+          - status
+          - deployment/devops-calculator
+          - --timeout=120s
+      register: rollout_status
+      changed_when: false
+
+    - name: Display rollout status
+      ansible.builtin.debug:
+        var: rollout_status.stdout
